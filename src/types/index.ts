@@ -21,7 +21,7 @@ export interface ProviderConfig {
   [key: string]: any;
 }
 
-export interface AnalyticsProxyConfig {
+export interface AnalyticsGatewayConfig {
   providers: {
     mixpanel?: ProviderConfig & {
       token?: string;

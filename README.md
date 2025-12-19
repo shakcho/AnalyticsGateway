@@ -1,6 +1,6 @@
-# Analytics Proxy
+# Analytics Gateway
 
-A TypeScript frontend library that acts as a proxy for multiple analytics providers, allowing developers to easily toggle providers on/off and configure them during instantiation.
+A TypeScript frontend library that acts as a gateway for multiple analytics providers, allowing developers to easily toggle providers on/off and configure them during instantiation.
 
 ## Features
 
@@ -25,7 +25,7 @@ A TypeScript frontend library that acts as a proxy for multiple analytics provid
 ## Installation
 
 ```bash
-npm install analytics-proxy
+npm install analytics-gateway
 ```
 
 The library has **zero runtime dependencies**. Analytics providers (Mixpanel, Amplitude, GA4, LogRocket) are loaded dynamically via script tags and accessed through their global APIs.
@@ -39,7 +39,7 @@ The library has **zero runtime dependencies**. Analytics providers (Mixpanel, Am
 ### Basic Usage
 
 ```typescript
-import { AnalyticsProxy } from "analytics-proxy";
+import { AnalyticsGateway } from "analytics-gateway";
 
 // Configure your analytics providers
 const config = {
@@ -70,9 +70,9 @@ const config = {
   enableDebug: true,
 };
 
-// Initialize the analytics proxy
+// Initialize the analytics gateway
 // Each enabled provider will automatically load its script!
-const analytics = new AnalyticsProxy(config);
+const analytics = new AnalyticsGateway(config);
 
 // Track events
 analytics.trackEvent({
@@ -144,16 +144,15 @@ The library automatically loads required scripts for each enabled provider. You 
 
 ```tsx
 import React, { useEffect, useState } from "react";
-import { AnalyticsProxy } from "analytics-proxy";
+import { AnalyticsGateway } from "analytics-gateway";
 
 const AnalyticsExample = () => {
-  const [analyticsProxy, setAnalyticsProxy] = useState<AnalyticsProxy | null>(
-    null
-  );
+  const [analyticsGateway, setAnalyticsGateway] =
+    useState<AnalyticsGateway | null>(null);
 
   useEffect(() => {
     // Simply initialize - scripts load automatically!
-    const proxy = new AnalyticsProxy({
+    const gateway = new AnalyticsGateway({
       providers: {
         amplitude: {
           enabled: true,
@@ -170,13 +169,13 @@ const AnalyticsExample = () => {
       },
     });
 
-    setAnalyticsProxy(proxy);
+    setAnalyticsGateway(gateway);
   }, []);
 
   return (
     <div>
       {/* Your component content */}
-      {analyticsProxy && <p>Analytics ready!</p>}
+      {analyticsGateway && <p>Analytics ready!</p>}
     </div>
   );
 };
@@ -186,7 +185,7 @@ const AnalyticsExample = () => {
 
 ```tsx
 import React from "react";
-import { AnalyticsProvider, useAnalytics } from "analytics-proxy";
+import { AnalyticsProvider, useAnalytics } from "analytics-gateway";
 
 const App = () => {
   const config = {
@@ -366,11 +365,11 @@ Get a list of all available provider names.
 
 Set global properties that will be included in all events.
 
-#### `updateConfig(newConfig: Partial<AnalyticsProxyConfig>)`
+#### `updateConfig(newConfig: Partial<AnalyticsGatewayConfig>)`
 
 Update the configuration at runtime.
 
-#### `getConfig(): AnalyticsProxyConfig`
+#### `getConfig(): AnalyticsGatewayConfig`
 
 Get the current configuration.
 
@@ -383,10 +382,10 @@ import type {
   AnalyticsEvent,
   AnalyticsUser,
   AnalyticsPageView,
-  AnalyticsProxyConfig,
+  AnalyticsGatewayConfig,
   ProviderName,
   IAnalyticsProvider,
-} from "analytics-proxy";
+} from "analytics-gateway";
 ```
 
 ## Error Handling

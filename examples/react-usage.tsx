@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { AnalyticsProxy } from 'analytics-proxy';
+import { AnalyticsGateway } from 'analytics-gateway';
 
 // Analytics context
-const AnalyticsContext = React.createContext<AnalyticsProxy | null>(null);
+const AnalyticsContext = React.createContext<AnalyticsGateway | null>(null);
 
 // Analytics provider component
 export const AnalyticsProvider: React.FC<{
   children: React.ReactNode;
   config: any;
 }> = ({ children, config }) => {
-  const [analytics] = useState(() => new AnalyticsProxy(config));
+  const [analytics] = useState(() => new AnalyticsGateway(config));
 
   useEffect(() => {
     // Set global properties when component mounts
@@ -183,7 +183,7 @@ const App: React.FC = () => {
   return (
     <AnalyticsProvider config={analyticsConfig}>
       <div>
-        <h1>Analytics Proxy Demo</h1>
+        <h1>Analytics Gateway Demo</h1>
         <AnalyticsControls />
         <UserProfile />
       </div>

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { AnalyticsProxy } from 'analytics-proxy';
+import { AnalyticsGateway } from 'analytics-gateway';
 
 /**
  * Example React component demonstrating automatic script loading by providers
  * Each provider automatically loads its required script when initialized
  */
 export const DynamicAnalyticsExample: React.FC = () => {
-  const [analyticsProxy, setAnalyticsProxy] = useState<AnalyticsProxy | null>(null);
+  const [analyticsGateway, setAnalyticsGateway] = useState<AnalyticsGateway | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,13 +51,13 @@ export const DynamicAnalyticsExample: React.FC = () => {
           }
         };
 
-        // Initialize analytics proxy
+        // Initialize analytics gateway
         // Scripts are loaded automatically by each provider!
-        const proxy = new AnalyticsProxy(config);
-        setAnalyticsProxy(proxy);
+        const gateway = new AnalyticsGateway(config);
+        setAnalyticsGateway(gateway);
 
         // Track initial page view
-        proxy.trackPageView({
+        gateway.trackPageView({
           url: window.location.href,
           title: document.title,
           properties: {
@@ -78,8 +78,8 @@ export const DynamicAnalyticsExample: React.FC = () => {
   }, []); // Empty deps - only run once on mount
 
   const handleTrackEvent = () => {
-    if (analyticsProxy) {
-      analyticsProxy.trackEvent({
+    if (analyticsGateway) {
+      analyticsGateway.trackEvent({
         name: 'button_click_x',
         properties: {
           button_id: 'dynamic_example_button',
@@ -90,8 +90,8 @@ export const DynamicAnalyticsExample: React.FC = () => {
   };
 
   const handleIdentifyUser = () => {
-    if (analyticsProxy) {
-      analyticsProxy.identifyUser({
+    if (analyticsGateway) {
+      analyticsGateway.identifyUser({
         id: 'user_125',
         properties: {
           name: 'Sakti Test Email',
@@ -152,14 +152,14 @@ export const DynamicAnalyticsExample: React.FC = () => {
 
       <div>
         <h3>Provider Status:</h3>
-        {analyticsProxy && (
+        {analyticsGateway && (
           <pre style={{ 
             backgroundColor: '#f8f9fa', 
             padding: '10px', 
             borderRadius: '4px',
             fontSize: '12px'
           }}>
-            {JSON.stringify(analyticsProxy.getProviderStatus(), null, 2)}
+            {JSON.stringify(analyticsGateway.getProviderStatus(), null, 2)}
           </pre>
         )}
       </div>

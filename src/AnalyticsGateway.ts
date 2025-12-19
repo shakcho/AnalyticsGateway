@@ -1,5 +1,5 @@
 import { 
-  AnalyticsProxyConfig, 
+  AnalyticsGatewayConfig, 
   AnalyticsEvent, 
   AnalyticsUser, 
   AnalyticsPageView, 
@@ -11,12 +11,12 @@ import { GA4Provider } from './providers/GA4Provider';
 import { LogRocketProvider } from './providers/LogRocketProvider';
 import { AmplitudeProvider } from './providers/AmplitudeProvider';
 
-export class AnalyticsProxy {
+export class AnalyticsGateway {
   private providers: Map<ProviderName, IAnalyticsProvider> = new Map();
-  private config: AnalyticsProxyConfig;
+  private config: AnalyticsGatewayConfig;
   private globalProperties: Record<string, any> = {};
 
-  constructor(config: AnalyticsProxyConfig) {
+  constructor(config: AnalyticsGatewayConfig) {
     this.config = config;
     this.initializeProviders();
     this.setGlobalProperties(config.globalProperties || {});
@@ -62,7 +62,7 @@ export class AnalyticsProxy {
     }
 
     if (this.config.enableDebug) {
-      console.log('AnalyticsProxy initialized with providers:', Array.from(this.providers.keys()));
+      console.log('AnalyticsGateway initialized with providers:', Array.from(this.providers.keys()));
     }
   }
 
@@ -202,14 +202,14 @@ export class AnalyticsProxy {
   /**
    * Get the current configuration
    */
-  public getConfig(): AnalyticsProxyConfig {
+  public getConfig(): AnalyticsGatewayConfig {
     return { ...this.config };
   }
 
   /**
    * Update configuration and reinitialize providers
    */
-  public updateConfig(newConfig: Partial<AnalyticsProxyConfig>): void {
+  public updateConfig(newConfig: Partial<AnalyticsGatewayConfig>): void {
     this.config = { ...this.config, ...newConfig };
     
     // Update global properties if provided
@@ -224,7 +224,7 @@ export class AnalyticsProxy {
     }
 
     if (this.config.enableDebug) {
-      console.log('AnalyticsProxy configuration updated');
+      console.log('AnalyticsGateway configuration updated');
     }
   }
 }

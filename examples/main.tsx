@@ -5,7 +5,7 @@ import { DynamicAnalyticsExample } from './react-dynamic-loading';
 function App() {
   return (
     <div style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif' }}>
-      <h1>Analytics Proxy Examples</h1>
+      <h1>Analytics Gateway Examples</h1>
       <hr style={{ margin: '2rem 0' }} />
       
       <section>

@@ -1,6 +1,8 @@
 // Main export - this is what consumers should use
-export { AnalyticsProxy } from './AnalyticsProxy';
+export { AnalyticsGateway } from './AnalyticsGateway';
 
+// Backward compatibility alias
+export { AnalyticsGateway as AnalyticsProxy } from './AnalyticsGateway';
 
 // Type exports for TypeScript users
 export type {
@@ -8,11 +10,14 @@ export type {
   AnalyticsUser,
   AnalyticsPageView,
   ProviderConfig,
-  AnalyticsProxyConfig,
+  AnalyticsGatewayConfig,
   IAnalyticsProvider,
   ProviderName,
 } from './types';
 
+// Backward compatibility type alias
+export type { AnalyticsGatewayConfig as AnalyticsProxyConfig } from './types';
+
 // Note: Individual providers (MixpanelProvider, GA4Provider, etc.) are NOT exported
-// Consumers should use AnalyticsProxy which manages all providers internally
+// Consumers should use AnalyticsGateway which manages all providers internally
 // This keeps the API simple and implementation details hidden

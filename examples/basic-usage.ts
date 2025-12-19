@@ -1,4 +1,4 @@
-import { AnalyticsProxy } from 'analytics-proxy';
+import { AnalyticsGateway } from 'analytics-gateway';
 
 /**
  * Basic usage example
@@ -45,9 +45,9 @@ const analyticsConfig = {
   enableDebug: true,
 };
 
-// Initialize the analytics proxy
+// Initialize the analytics gateway
 // Scripts for enabled providers are loaded automatically!
-const analytics = new AnalyticsProxy(analyticsConfig);
+const analytics = new AnalyticsGateway(analyticsConfig);
 
 // Example: Track a custom event
 analytics.trackEvent({

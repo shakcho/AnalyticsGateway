@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { AnalyticsProxy } from '../AnalyticsProxy';
+import { AnalyticsGateway } from '../AnalyticsGateway';
 
 // Mock window object for testing
 const mockWindow = {
@@ -70,12 +70,12 @@ Object.defineProperty(global, 'process', {
   writable: true,
 });
 
-describe('AnalyticsProxy', () => {
-  let analytics: AnalyticsProxy;
+describe('AnalyticsGateway', () => {
+  let analytics: AnalyticsGateway;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    analytics = new AnalyticsProxy({
+    analytics = new AnalyticsGateway({
       providers: {
         mixpanel: {
           enabled: true,
@@ -112,7 +112,7 @@ describe('AnalyticsProxy', () => {
     });
 
     it('should initialize with only enabled providers', () => {
-      const limitedAnalytics = new AnalyticsProxy({
+      const limitedAnalytics = new AnalyticsGateway({
         providers: {
           mixpanel: {
             enabled: true,
@@ -347,10 +347,10 @@ describe('AnalyticsProxy', () => {
   });
 
   describe('API Usage', () => {
-    it('should only expose AnalyticsProxy to consumers', () => {
+    it('should only expose AnalyticsGateway to consumers', () => {
       // This test documents that providers are not exported
-      // Consumers should only use AnalyticsProxy
-      expect(analytics).toBeInstanceOf(AnalyticsProxy);
+      // Consumers should only use AnalyticsGateway
+      expect(analytics).toBeInstanceOf(AnalyticsGateway);
       expect(analytics.getAvailableProviders()).toBeDefined();
       expect(analytics.trackEvent).toBeDefined();
       expect(analytics.identifyUser).toBeDefined();
@@ -359,7 +359,7 @@ describe('AnalyticsProxy', () => {
 
     it('should provide a unified interface for all providers', () => {
       // Test that the same API works regardless of which providers are enabled
-      const mixpanelOnly = new AnalyticsProxy({
+      const mixpanelOnly = new AnalyticsGateway({
         providers: {
           mixpanel: { enabled: true, token: 'test' },
         },
