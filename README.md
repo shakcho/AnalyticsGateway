@@ -4,7 +4,7 @@ A TypeScript frontend library that acts as a gateway for multiple analytics prov
 
 ## Features
 
-- **Multi-Provider Support**: Built-in support for Mixpanel, Google Analytics 4 (GA4), LogRocket, and Amplitude
+- **Multi-Provider Support**: Built-in support for Mixpanel, Google Analytics 4 (GA4), LogRocket, Amplitude, and Matomo
 - **Automatic Script Loading**: Each provider automatically loads its required script when initialized - no manual script tags needed!
 - **Easy Toggle**: Enable/disable individual providers or all providers at once
 - **Unified Interface**: Single API for tracking events, user identification, and page views across all providers
@@ -21,6 +21,7 @@ A TypeScript frontend library that acts as a gateway for multiple analytics prov
 - **Google Analytics 4**: Event tracking, user properties, and page views
 - **LogRocket**: Session recording, error tracking, and user identification
 - **Amplitude**: Event tracking, user properties, and behavioral analytics
+- **Matomo**: Privacy-focused analytics with event tracking, user identification, custom dimensions, and goal tracking
 
 ## Installation
 
@@ -61,6 +62,11 @@ const config = {
     amplitude: {
       enabled: true,
       apiKey: "your-amplitude-api-key",
+    },
+    matomo: {
+      enabled: true,
+      siteId: "1",
+      trackerUrl: "https://your-matomo-instance.com",
     },
   },
   globalProperties: {
@@ -116,7 +122,7 @@ analytics.enableAllProviders();
 
 // Check provider status
 const status = analytics.getProviderStatus();
-console.log(status); // { mixpanel: false, ga4: true, logrocket: true, amplitude: true }
+console.log(status); // { mixpanel: false, ga4: true, logrocket: true, amplitude: true, matomo: true }
 ```
 
 ### Update Configuration
@@ -266,6 +272,70 @@ amplitude: {
   apiKey: string;
   options?: Record<string, any>;
 }
+```
+
+#### Matomo
+
+```typescript
+matomo: {
+  enabled: boolean;
+  siteId: string;
+  trackerUrl: string;
+  options?: {
+    enableLinkTracking?: boolean;      // Track outbound link clicks (default: true)
+    disableCookies?: boolean;          // Cookieless tracking (default: false)
+    enableHeartBeatTimer?: boolean;    // Accurate time-on-page (default: true)
+    heartBeatTimerDelay?: number;      // Heart beat delay in seconds (default: 15)
+    enableCrossDomainLinking?: boolean;// Cross-domain tracking (default: false)
+    crossDomainLinkingDomains?: string[]; // Domains for cross-domain linking
+    secureCookie?: boolean;            // Use secure cookies (default: true for https)
+    cookieDomain?: string;             // Cookie domain
+    cookiePath?: string;               // Cookie path (default: /)
+    requireConsent?: boolean;          // Require consent before tracking (default: false)
+    requireCookieConsent?: boolean;    // Require cookie consent (default: false)
+  };
+}
+```
+
+**Matomo-specific features:**
+
+The Matomo provider includes additional methods for privacy-focused analytics:
+
+```typescript
+// Get the Matomo provider instance for advanced features
+const matomoProvider = analytics.getProvider("matomo");
+
+// Consent management (when requireConsent is enabled)
+matomoProvider.grantConsent();
+matomoProvider.revokeConsent();
+
+// Cookie consent management (when requireCookieConsent is enabled)
+matomoProvider.grantCookieConsent();
+matomoProvider.revokeCookieConsent();
+
+// Track site search
+matomoProvider.trackSiteSearch("search keyword", "category", 10); // 10 results
+
+// Track goal conversions
+matomoProvider.trackGoal(1, 99.99); // Goal ID 1 with $99.99 revenue
+
+// Reset user ID (e.g., on logout)
+matomoProvider.resetUserId();
+```
+
+**Custom Dimensions:**
+
+Track custom dimensions by including `dimension1`, `dimension2`, etc. in event properties:
+
+```typescript
+analytics.trackEvent({
+  name: "Purchase",
+  properties: {
+    category: "Ecommerce",
+    dimension1: "Premium", // Custom dimension 1
+    dimension2: "USD", // Custom dimension 2
+  },
+});
 ```
 
 ### Global Configuration

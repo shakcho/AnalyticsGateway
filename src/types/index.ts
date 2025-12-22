@@ -39,6 +39,11 @@ export interface AnalyticsGatewayConfig {
       apiKey?: string;
       options?: Record<string, any>;
     };
+    matomo?: ProviderConfig & {
+      siteId?: string;
+      trackerUrl?: string;
+      options?: Record<string, any>;
+    };
   };
   globalProperties?: Record<string, any>;
   enableDebug?: boolean;
@@ -55,4 +60,4 @@ export interface IAnalyticsProvider {
   setGlobalProperties(properties: Record<string, any>): void;
 }
 
-export type ProviderName = 'mixpanel' | 'ga4' | 'logrocket' | 'amplitude';
+export type ProviderName = 'mixpanel' | 'ga4' | 'logrocket' | 'amplitude' | 'matomo';

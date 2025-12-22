@@ -10,6 +10,7 @@ import { MixpanelProvider } from './providers/MixpanelProvider';
 import { GA4Provider } from './providers/GA4Provider';
 import { LogRocketProvider } from './providers/LogRocketProvider';
 import { AmplitudeProvider } from './providers/AmplitudeProvider';
+import { MatomoProvider } from './providers/MatomoProvider';
 
 export class AnalyticsGateway {
   private providers: Map<ProviderName, IAnalyticsProvider> = new Map();
@@ -59,6 +60,16 @@ export class AnalyticsGateway {
         this.config.providers.amplitude.options || {}
       );
       this.providers.set('amplitude', amplitudeProvider);
+    }
+
+    // Initialize Matomo
+    if (this.config.providers.matomo?.enabled && this.config.providers.matomo.siteId && this.config.providers.matomo.trackerUrl) {
+      const matomoProvider = new MatomoProvider(
+        this.config.providers.matomo.siteId,
+        this.config.providers.matomo.trackerUrl,
+        this.config.providers.matomo.options || {}
+      );
+      this.providers.set('matomo', matomoProvider);
     }
 
     if (this.config.enableDebug) {
