@@ -41,8 +41,16 @@
     "amplitude",
     "typescript"
   ],
-  "author": "Your Name",
+  "author": "Sakti Kumar Chourasia",
   "license": "MIT",
+  "homepage": "https://github.com/shakcho/AnalyticsGateway#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shakcho/AnalyticsGateway.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shakcho/AnalyticsGateway/issues"
+  },
   "devDependencies": {
     "@types/amplitude-js": "^8.16.5",
     "@types/mixpanel-browser": "^2.49.0",
