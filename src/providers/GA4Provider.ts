@@ -14,7 +14,11 @@ export class GA4Provider extends BaseProvider {
   private debugMode: boolean;
   private options: Record<string, any>;
 
-  constructor(measurementId: string, debugMode: boolean = false, options: Record<string, any> = {}) {
+  constructor(
+    measurementId: string,
+    debugMode: boolean = false,
+    options: Record<string, any> = {},
+  ) {
     super('GA4');
     this.measurementId = measurementId;
     this.debugMode = debugMode;
@@ -29,7 +33,7 @@ export class GA4Provider extends BaseProvider {
 
     try {
       window.dataLayer ||= [];
-      window.gtag ||= function() {
+      window.gtag ||= function () {
         window.dataLayer.push(arguments);
       };
 

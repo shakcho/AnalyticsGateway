@@ -462,3 +462,13 @@ MIT License - see LICENSE file for details.
 ## Support
 
 For issues and questions, please open an issue on GitHub or contact the maintainers.
+
+## CI and releases
+
+Pull requests to `main` run lint, formatting, TypeScript, tests, the library build, and an npm pack check. Run `npm run check` locally to run the source checks. Use `npm run format` to apply formatting.
+
+After a merge, the workflow runs the checks again before semantic-release publishes to npm and creates a GitHub release with notes. Use a Conventional Commit title when squash-merging. A `fix:` produces a patch, a `feat:` produces a minor release, and a breaking change produces a major release. A merge with only maintenance commits does not publish.
+
+To enable publishing, configure the npm trusted publisher for `analytics-gateway` with owner `shakcho`, repository `AnalyticsGateway`, and workflow filename `release.yml`. Allow the **Publish** action and leave **Environment name** blank. The workflow uses GitHub Actions OIDC.
+
+The `v1.0.1` tag marks the commit already published to npm (`6fc92ebde970963fde51fb187dfab6cd4f1b107d`). Keep that tag in the repository so semantic-release can calculate the next version.

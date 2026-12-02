@@ -17,10 +17,7 @@ export default defineConfig({
     },
     rollupOptions: {
       // Externalize peer dependencies that shouldn't be bundled
-      external: [
-        'react',
-        'react-dom',
-      ],
+      external: ['react', 'react-dom'],
       output: {
         // Provide global variables to use in the UMD build for external dependencies
         globals: {
@@ -55,4 +52,3 @@ export default defineConfig({
     },
   },
 });
-

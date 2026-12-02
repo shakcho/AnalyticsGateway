@@ -1,10 +1,10 @@
-import { 
-  AnalyticsGatewayConfig, 
-  AnalyticsEvent, 
-  AnalyticsUser, 
-  AnalyticsPageView, 
+import {
+  AnalyticsGatewayConfig,
+  AnalyticsEvent,
+  AnalyticsUser,
+  AnalyticsPageView,
   ProviderName,
-  IAnalyticsProvider 
+  IAnalyticsProvider,
 } from './types';
 import { MixpanelProvider } from './providers/MixpanelProvider';
 import { GA4Provider } from './providers/GA4Provider';
@@ -24,45 +24,60 @@ export class AnalyticsGateway {
 
   private initializeProviders(): void {
     // Initialize Mixpanel
-    if (this.config.providers.mixpanel?.enabled && this.config.providers.mixpanel.token) {
+    if (
+      this.config.providers.mixpanel?.enabled &&
+      this.config.providers.mixpanel.token
+    ) {
       const mixpanelProvider = new MixpanelProvider(
         this.config.providers.mixpanel.token,
         this.config.providers.mixpanel.debug || false,
-        this.config.providers.mixpanel.options || {}
+        this.config.providers.mixpanel.options || {},
       );
       this.providers.set('mixpanel', mixpanelProvider);
     }
 
     // Initialize GA4
-    if (this.config.providers.ga4?.enabled && this.config.providers.ga4.measurementId) {
+    if (
+      this.config.providers.ga4?.enabled &&
+      this.config.providers.ga4.measurementId
+    ) {
       const ga4Provider = new GA4Provider(
         this.config.providers.ga4.measurementId,
         this.config.providers.ga4.debugMode || false,
-        this.config.providers.ga4.options || {}
+        this.config.providers.ga4.options || {},
       );
       this.providers.set('ga4', ga4Provider);
     }
 
     // Initialize LogRocket
-    if (this.config.providers.logrocket?.enabled && this.config.providers.logrocket.appId) {
+    if (
+      this.config.providers.logrocket?.enabled &&
+      this.config.providers.logrocket.appId
+    ) {
       const logrocketProvider = new LogRocketProvider(
         this.config.providers.logrocket.appId,
-        this.config.providers.logrocket.options || {}
+        this.config.providers.logrocket.options || {},
       );
       this.providers.set('logrocket', logrocketProvider);
     }
 
     // Initialize Amplitude
-    if (this.config.providers.amplitude?.enabled && this.config.providers.amplitude.apiKey) {
+    if (
+      this.config.providers.amplitude?.enabled &&
+      this.config.providers.amplitude.apiKey
+    ) {
       const amplitudeProvider = new AmplitudeProvider(
         this.config.providers.amplitude.apiKey,
-        this.config.providers.amplitude.options || {}
+        this.config.providers.amplitude.options || {},
       );
       this.providers.set('amplitude', amplitudeProvider);
     }
 
     if (this.config.enableDebug) {
-      console.log('AnalyticsGateway initialized with providers:', Array.from(this.providers.keys()));
+      console.log(
+        'AnalyticsGateway initialized with providers:',
+        Array.from(this.providers.keys()),
+      );
     }
   }
 
@@ -104,7 +119,7 @@ export class AnalyticsGateway {
    */
   public setGlobalProperties(properties: Record<string, any>): void {
     this.globalProperties = { ...this.globalProperties, ...properties };
-    
+
     this.providers.forEach((provider) => {
       provider.setGlobalProperties(this.globalProperties);
     });
@@ -168,8 +183,11 @@ export class AnalyticsGateway {
    * Get the status of all providers
    */
   public getProviderStatus(): Record<ProviderName, boolean> {
-    const status: Record<ProviderName, boolean> = {} as Record<ProviderName, boolean>;
-    
+    const status: Record<ProviderName, boolean> = {} as Record<
+      ProviderName,
+      boolean
+    >;
+
     this.providers.forEach((provider, name) => {
       status[name] = provider.isEnabled();
     });
@@ -180,7 +198,9 @@ export class AnalyticsGateway {
   /**
    * Get a specific provider instance
    */
-  public getProvider(providerName: ProviderName): IAnalyticsProvider | undefined {
+  public getProvider(
+    providerName: ProviderName,
+  ): IAnalyticsProvider | undefined {
     return this.providers.get(providerName);
   }
 
@@ -211,7 +231,7 @@ export class AnalyticsGateway {
    */
   public updateConfig(newConfig: Partial<AnalyticsGatewayConfig>): void {
     this.config = { ...this.config, ...newConfig };
-    
+
     // Reinitialize providers if provider config changed
     if (newConfig.providers) {
       this.providers.clear();
