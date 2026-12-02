@@ -32,7 +32,7 @@ export class AmplitudeProvider extends BaseProvider {
           },
           onError: (error) => {
             this.log('Error loading Amplitude script', error);
-          }
+          },
         });
       } catch (error) {
         this.log('Failed to initialize Amplitude', error);
@@ -43,9 +43,14 @@ export class AmplitudeProvider extends BaseProvider {
   private initializeAmplitude(): void {
     // Poll for Amplitude availability
     const checkAmplitude = (attempts = 0) => {
-      if (window.amplitude && typeof window.amplitude.getInstance === 'function') {
+      if (
+        window.amplitude &&
+        typeof window.amplitude.getInstance === 'function'
+      ) {
         try {
-          window.amplitude.getInstance().init(this.apiKey, undefined, this.options);
+          window.amplitude
+            .getInstance()
+            .init(this.apiKey, undefined, this.options);
           this.enable();
           this.log('Amplitude initialized successfully');
         } catch (error) {

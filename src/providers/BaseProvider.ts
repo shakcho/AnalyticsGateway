@@ -1,4 +1,9 @@
-import { IAnalyticsProvider, AnalyticsEvent, AnalyticsUser, AnalyticsPageView } from '../types';
+import {
+  IAnalyticsProvider,
+  AnalyticsEvent,
+  AnalyticsUser,
+  AnalyticsPageView,
+} from '../types';
 
 export abstract class BaseProvider implements IAnalyticsProvider {
   public name: string;

@@ -79,9 +79,11 @@ describe('AnalyticsGateway', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mockWindow.amplitude.getInstance.mockReturnValue(amplitudeInstance);
-    vi.spyOn(ScriptLoader, 'loadScript').mockImplementation(async ({ onLoad }) => {
-      onLoad?.();
-    });
+    vi.spyOn(ScriptLoader, 'loadScript').mockImplementation(
+      async ({ onLoad }) => {
+        onLoad?.();
+      },
+    );
     analytics = new AnalyticsGateway({
       providers: {
         mixpanel: {
@@ -177,49 +179,51 @@ describe('AnalyticsGateway', () => {
       };
 
       analytics.trackEvent(event);
-      
+
       // Verify Mixpanel was called
       expect(mockWindow.mixpanel.track).toHaveBeenCalledWith(
         'Test Event',
-        expect.objectContaining({ test: 'value' })
+        expect.objectContaining({ test: 'value' }),
       );
-      
+
       // Verify GA4 was called
       expect(mockWindow.gtag).toHaveBeenCalledWith(
-        'event', 'Test Event', expect.objectContaining({ test: 'value' })
+        'event',
+        'Test Event',
+        expect.objectContaining({ test: 'value' }),
       );
     });
 
     it('should not track events when providers are disabled', () => {
       analytics.disableAllProviders();
-      
+
       vi.clearAllMocks();
-      
+
       const event = {
         name: 'Test Event',
         properties: { test: 'value' },
       };
 
       analytics.trackEvent(event);
-      
+
       // Verify no tracking occurred
       expect(mockWindow.mixpanel.track).not.toHaveBeenCalled();
       expect(mockWindow.gtag).not.toHaveBeenCalled();
     });
 
     it('should include global properties in tracked events', () => {
-      analytics.setGlobalProperties({ 
+      analytics.setGlobalProperties({
         appVersion: '1.0.0',
-        environment: 'test' 
+        environment: 'test',
       });
-      
+
       vi.clearAllMocks();
-      
+
       analytics.trackEvent({
         name: 'Button Click',
         properties: { buttonId: 'submit' },
       });
-      
+
       // Verify global properties were included
       expect(mockWindow.mixpanel.track).toHaveBeenCalledWith(
         'Button Click',
@@ -227,7 +231,7 @@ describe('AnalyticsGateway', () => {
           buttonId: 'submit',
           appVersion: '1.0.0',
           environment: 'test',
-        })
+        }),
       );
     });
   });
@@ -236,23 +240,25 @@ describe('AnalyticsGateway', () => {
     it('should identify users across enabled providers', () => {
       const user = {
         id: 'test-user-123',
-        properties: { 
+        properties: {
           name: 'Test User',
           email: 'test@example.com',
         },
       };
 
       analytics.identifyUser(user);
-      
+
       // Verify Mixpanel was called
-      expect(mockWindow.mixpanel.identify).toHaveBeenCalledWith('test-user-123');
+      expect(mockWindow.mixpanel.identify).toHaveBeenCalledWith(
+        'test-user-123',
+      );
       expect(mockWindow.mixpanel.people.set).toHaveBeenCalledWith(
         expect.objectContaining({
-          $name: 'Test User',      // Mapped to Mixpanel format
+          $name: 'Test User', // Mapped to Mixpanel format
           $email: 'test@example.com', // Mapped to Mixpanel format
-        })
+        }),
       );
-      
+
       // Verify Amplitude was called
       const amplitudeInstance = mockWindow.amplitude.getInstance();
       expect(amplitudeInstance.setUserId).toHaveBeenCalledWith('test-user-123');
@@ -269,14 +275,14 @@ describe('AnalyticsGateway', () => {
       };
 
       analytics.identifyUser(user);
-      
+
       // Verify Mixpanel received mapped properties
       expect(mockWindow.mixpanel.people.set).toHaveBeenCalledWith(
         expect.objectContaining({
           $email: 'john@example.com',
           $first_name: 'John',
           $last_name: 'Doe',
-        })
+        }),
       );
     });
   });
@@ -290,7 +296,7 @@ describe('AnalyticsGateway', () => {
       };
 
       analytics.trackPageView(pageView);
-      
+
       // Verify Mixpanel tracked as event
       expect(mockWindow.mixpanel.track).toHaveBeenCalledWith(
         'Page View',
@@ -298,12 +304,14 @@ describe('AnalyticsGateway', () => {
           url: '/test-page',
           title: 'Test Page',
           referrer: 'test.com',
-        })
+        }),
       );
-      
+
       // Verify GA4 config was called
       expect(mockWindow.gtag).toHaveBeenCalledWith(
-        'config', 'G-TEST123', expect.objectContaining({ page_location: '/test-page' })
+        'config',
+        'G-TEST123',
+        expect.objectContaining({ page_location: '/test-page' }),
       );
     });
   });
@@ -327,7 +335,10 @@ describe('AnalyticsGateway', () => {
     });
 
     it('keeps global properties when replacing providers', () => {
-      analytics.setGlobalProperties({ appVersion: '1.0.0', environment: 'test' });
+      analytics.setGlobalProperties({
+        appVersion: '1.0.0',
+        environment: 'test',
+      });
       analytics.updateConfig({
         providers: { mixpanel: { enabled: true, token: 'test-token' } },
         globalProperties: { appVersion: '2.0.0' },
@@ -344,7 +355,7 @@ describe('AnalyticsGateway', () => {
     it('should set global properties', () => {
       const properties = { global: 'property' };
       analytics.setGlobalProperties(properties);
-      
+
       // Verify global properties are set
       const config = analytics.getConfig();
       expect(config.globalProperties).toEqual(properties);
