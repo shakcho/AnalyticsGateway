@@ -75,13 +75,14 @@ export class AnalyticsGateway {
     }
 
     // Initialize PostHog
-    if (this.config.providers.posthog?.enabled && this.config.providers.posthog.apiKey) {
+    if (
+      this.config.providers.posthog?.enabled &&
+      this.config.providers.posthog.apiKey
+    ) {
       const posthogProvider = new PostHogProvider(
         this.config.providers.posthog.apiKey,
-        {
-          api_host: this.config.providers.posthog.apiHost,
-          ...this.config.providers.posthog.options
-        }
+        this.config.providers.posthog.apiHost,
+        this.config.providers.posthog.options,
       );
       this.providers.set('posthog', posthogProvider);
     }
@@ -247,6 +248,7 @@ export class AnalyticsGateway {
 
     // Reinitialize providers if provider config changed
     if (newConfig.providers) {
+      this.providers.get('posthog')?.disable();
       this.providers.clear();
       this.initializeProviders();
       this.setGlobalProperties(newConfig.globalProperties || {});

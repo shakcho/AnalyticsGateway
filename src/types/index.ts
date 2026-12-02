@@ -42,7 +42,7 @@ export interface AnalyticsGatewayConfig {
     posthog?: ProviderConfig & {
       apiKey?: string;
       apiHost?: string;
-      options?: Record<string, any>;
+      options?: Record<string, unknown>;
     };
   };
   globalProperties?: Record<string, any>;
@@ -60,4 +60,5 @@ export interface IAnalyticsProvider {
   setGlobalProperties(properties: Record<string, any>): void;
 }
 
-export type ProviderName = 'mixpanel' | 'ga4' | 'logrocket' | 'amplitude' | 'posthog';
+export type ProviderName =
+  'mixpanel' | 'ga4' | 'logrocket' | 'amplitude' | 'posthog';
