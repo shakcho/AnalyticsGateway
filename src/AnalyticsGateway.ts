@@ -106,7 +106,7 @@ export class AnalyticsGateway {
     this.globalProperties = { ...this.globalProperties, ...properties };
     
     this.providers.forEach((provider) => {
-      provider.setGlobalProperties(properties);
+      provider.setGlobalProperties(this.globalProperties);
     });
   }
 
@@ -203,7 +203,7 @@ export class AnalyticsGateway {
    * Get the current configuration
    */
   public getConfig(): AnalyticsGatewayConfig {
-    return { ...this.config };
+    return { ...this.config, globalProperties: { ...this.globalProperties } };
   }
 
   /**
@@ -212,15 +212,13 @@ export class AnalyticsGateway {
   public updateConfig(newConfig: Partial<AnalyticsGatewayConfig>): void {
     this.config = { ...this.config, ...newConfig };
     
-    // Update global properties if provided
-    if (newConfig.globalProperties) {
-      this.setGlobalProperties(newConfig.globalProperties);
-    }
-
     // Reinitialize providers if provider config changed
     if (newConfig.providers) {
       this.providers.clear();
       this.initializeProviders();
+      this.setGlobalProperties(newConfig.globalProperties || {});
+    } else if (newConfig.globalProperties) {
+      this.setGlobalProperties(newConfig.globalProperties);
     }
 
     if (this.config.enableDebug) {

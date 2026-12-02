@@ -1,7 +1,7 @@
 {
   "name": "analytics-gateway",
   "version": "1.0.1",
-  "description": "A TypeScript frontend library that acts as a gateway for multiple analytics providers",
+  "description": "Send browser events to GA4, Mixpanel, Amplitude, and LogRocket from one TypeScript API",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
