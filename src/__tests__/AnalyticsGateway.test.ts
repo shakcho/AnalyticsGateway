@@ -1,5 +1,13 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { AnalyticsGateway } from '../AnalyticsGateway';
+import { ScriptLoader } from '../utils/scriptLoader';
+
+const amplitudeInstance = {
+  init: vi.fn(),
+  logEvent: vi.fn(),
+  setUserId: vi.fn(),
+  setUserProperties: vi.fn(),
+};
 
 // Mock window object for testing
 const mockWindow = {
@@ -21,12 +29,7 @@ const mockWindow = {
     identify: vi.fn(),
   },
   amplitude: {
-    getInstance: vi.fn(() => ({
-      init: vi.fn(),
-      logEvent: vi.fn(),
-      setUserId: vi.fn(),
-      setUserProperties: vi.fn(),
-    })),
+    getInstance: vi.fn(() => amplitudeInstance),
   },
 };
 
@@ -74,7 +77,11 @@ describe('AnalyticsGateway', () => {
   let analytics: AnalyticsGateway;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    mockWindow.amplitude.getInstance.mockReturnValue(amplitudeInstance);
+    vi.spyOn(ScriptLoader, 'loadScript').mockImplementation(async ({ onLoad }) => {
+      onLoad?.();
+    });
     analytics = new AnalyticsGateway({
       providers: {
         mixpanel: {
@@ -98,6 +105,10 @@ describe('AnalyticsGateway', () => {
       },
       enableDebug: true,
     });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   describe('Initialization', () => {
@@ -174,7 +185,9 @@ describe('AnalyticsGateway', () => {
       );
       
       // Verify GA4 was called
-      expect(mockWindow.gtag).toHaveBeenCalled();
+      expect(mockWindow.gtag).toHaveBeenCalledWith(
+        'event', 'Test Event', expect.objectContaining({ test: 'value' })
+      );
     });
 
     it('should not track events when providers are disabled', () => {
@@ -289,7 +302,9 @@ describe('AnalyticsGateway', () => {
       );
       
       // Verify GA4 config was called
-      expect(mockWindow.gtag).toHaveBeenCalled();
+      expect(mockWindow.gtag).toHaveBeenCalledWith(
+        'config', 'G-TEST123', expect.objectContaining({ page_location: '/test-page' })
+      );
     });
   });
 
@@ -309,6 +324,21 @@ describe('AnalyticsGateway', () => {
 
       analytics.updateConfig(newConfig);
       expect(analytics.isProviderEnabled('mixpanel')).toBe(false);
+    });
+
+    it('keeps global properties when replacing providers', () => {
+      analytics.setGlobalProperties({ appVersion: '1.0.0', environment: 'test' });
+      analytics.updateConfig({
+        providers: { mixpanel: { enabled: true, token: 'test-token' } },
+        globalProperties: { appVersion: '2.0.0' },
+      });
+
+      analytics.trackEvent({ name: 'Updated' });
+
+      expect(mockWindow.mixpanel.track).toHaveBeenCalledWith('Updated', {
+        appVersion: '2.0.0',
+        environment: 'test',
+      });
     });
 
     it('should set global properties', () => {
