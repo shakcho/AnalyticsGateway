@@ -472,3 +472,5 @@ After a merge, the workflow runs the checks again before semantic-release publis
 To enable publishing, configure the npm trusted publisher for `analytics-gateway` with owner `shakcho`, repository `AnalyticsGateway`, and workflow filename `release.yml`. Allow the **Publish** action and leave **Environment name** blank. The workflow uses GitHub Actions OIDC.
 
 The `v1.0.1` tag marks the commit already published to npm (`6fc92ebde970963fde51fb187dfab6cd4f1b107d`). Keep that tag in the repository so semantic-release can calculate the next version.
+
+After merging, open the [CI and release workflow](https://github.com/shakcho/AnalyticsGateway/actions/workflows/release.yml) and check the Release job for that merge. After a successful publish, confirm the version with `npm view analytics-gateway version`.
