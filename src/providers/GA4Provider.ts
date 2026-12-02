@@ -14,7 +14,11 @@ export class GA4Provider extends BaseProvider {
   private debugMode: boolean;
   private options: Record<string, any>;
 
-  constructor(measurementId: string, debugMode: boolean = false, options: Record<string, any> = {}) {
+  constructor(
+    measurementId: string,
+    debugMode: boolean = false,
+    options: Record<string, any> = {},
+  ) {
     super('GA4');
     this.measurementId = measurementId;
     this.debugMode = debugMode;
@@ -23,56 +27,32 @@ export class GA4Provider extends BaseProvider {
   }
 
   private async initialize(): Promise<void> {
-    if (typeof window !== 'undefined') {
-      try {
-        // Initialize gtag
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function() {
-          window.dataLayer.push(arguments);
-        };
-
-        // Dynamically load GA4 script
-        await ScriptLoader.loadScript({
-          src: `https://www.googletagmanager.com/gtag/js?id=${this.measurementId}`,
-          async: true,
-          onLoad: () => {
-            // GA4 needs a moment to set up after script loads
-            this.initializeGA4();
-          },
-          onError: (error) => {
-            this.log('Error loading GA4 script', error);
-          }
-        });
-      } catch (error) {
-        this.log('Failed to initialize GA4', error);
-      }
+    if (typeof window === 'undefined') {
+      return;
     }
-  }
 
-  private initializeGA4(): void {
-    // Poll for gtag availability
-    const checkGA4 = (attempts = 0) => {
-      if (typeof window.gtag === 'function') {
-        try {
-          // Configure GA4
-          window.gtag('js', new Date());
-          window.gtag('config', this.measurementId, {
-            debug_mode: this.debugMode,
-            send_page_view: false, // We'll handle page views manually
-          });
-          this.enable();
-          this.log('GA4 initialized successfully');
-        } catch (error) {
-          this.log('Error initializing GA4', error);
-        }
-      } else if (attempts < 10) {
-        setTimeout(() => checkGA4(attempts + 1), 100);
-      } else {
-        this.log('GA4 failed to initialize after multiple attempts');
-      }
-    };
+    try {
+      window.dataLayer ||= [];
+      window.gtag ||= function () {
+        window.dataLayer.push(arguments);
+      };
 
-    checkGA4();
+      window.gtag('js', new Date());
+      window.gtag('config', this.measurementId, {
+        debug_mode: this.debugMode,
+        send_page_view: false,
+      });
+
+      const script = ScriptLoader.loadScript({
+        src: `https://www.googletagmanager.com/gtag/js?id=${this.measurementId}`,
+        async: true,
+      });
+      this.enable();
+      await script;
+    } catch (error) {
+      this.disable();
+      this.log('Failed to initialize GA4', error);
+    }
   }
 
   protected trackEventInternal(event: AnalyticsEvent): void {

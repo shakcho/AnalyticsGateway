@@ -1,6 +1,6 @@
 # Analytics Gateway
 
-A TypeScript frontend library that acts as a gateway for multiple analytics providers, allowing developers to easily toggle providers on/off and configure them during instantiation.
+Send the same browser events to GA4 and Mixpanel from one TypeScript API. Analytics Gateway ships with built-in adapters for GA4, Mixpanel, Amplitude, and LogRocket and loads the SDKs for the providers you configure.
 
 ## Features
 
@@ -41,61 +41,16 @@ The library has **zero runtime dependencies**. Analytics providers (Mixpanel, Am
 ```typescript
 import { AnalyticsGateway } from "analytics-gateway";
 
-// Configure your analytics providers
-const config = {
+const analytics = new AnalyticsGateway({
   providers: {
-    mixpanel: {
-      enabled: true,
-      token: "your-mixpanel-token",
-      debug: true,
-    },
-    ga4: {
-      enabled: true,
-      measurementId: "G-XXXXXXXXXX",
-      debugMode: false,
-    },
-    logrocket: {
-      enabled: false, // Disabled by default
-      appId: "your-logrocket-app-id",
-    },
-    amplitude: {
-      enabled: true,
-      apiKey: "your-amplitude-api-key",
-    },
+    ga4: { enabled: true, measurementId: "G-XXXXXXXXXX" },
+    mixpanel: { enabled: true, token: "your-mixpanel-token" },
   },
-  globalProperties: {
-    appVersion: "1.0.0",
-    environment: "production",
-  },
-  enableDebug: true,
-};
+});
 
-// Initialize the analytics gateway
-// Each enabled provider will automatically load its script!
-const analytics = new AnalyticsGateway(config);
-
-// Track events
 analytics.trackEvent({
-  name: "Button Clicked",
-  properties: {
-    buttonId: "signup-button",
-    page: "homepage",
-  },
-});
-
-// Identify users
-analytics.identifyUser({
-  id: "user-123",
-  properties: {
-    name: "John Doe",
-    email: "john@example.com",
-  },
-});
-
-// Track page views
-analytics.trackPageView({
-  url: "/dashboard",
-  title: "Dashboard",
+  name: "signup_started",
+  properties: { source: "homepage" },
 });
 ```
 
@@ -507,3 +462,15 @@ MIT License - see LICENSE file for details.
 ## Support
 
 For issues and questions, please open an issue on GitHub or contact the maintainers.
+
+## CI and releases
+
+Pull requests to `main` run lint, formatting, TypeScript, tests, the library build, and an npm pack check. Run `npm run check` locally to run the source checks. Use `npm run format` to apply formatting.
+
+After a merge, the workflow runs the checks again before semantic-release publishes to npm and creates a GitHub release with notes. Use a Conventional Commit title when squash-merging. A `fix:` produces a patch, a `feat:` produces a minor release, and a breaking change produces a major release. A merge with only maintenance commits does not publish.
+
+To enable publishing, configure the npm trusted publisher for `analytics-gateway` with owner `shakcho`, repository `AnalyticsGateway`, and workflow filename `release.yml`. Allow the **Publish** action and leave **Environment name** blank. The workflow uses GitHub Actions OIDC.
+
+The `v1.0.1` tag marks the commit already published to npm (`6fc92ebde970963fde51fb187dfab6cd4f1b107d`). Keep that tag in the repository so semantic-release can calculate the next version.
+
+After merging, open the [CI and release workflow](https://github.com/shakcho/AnalyticsGateway/actions/workflows/release.yml) and check the Release job for that merge. After a successful publish, confirm the version with `npm view analytics-gateway version`.
