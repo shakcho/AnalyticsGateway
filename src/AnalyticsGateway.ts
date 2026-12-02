@@ -10,6 +10,7 @@ import { MixpanelProvider } from './providers/MixpanelProvider';
 import { GA4Provider } from './providers/GA4Provider';
 import { LogRocketProvider } from './providers/LogRocketProvider';
 import { AmplitudeProvider } from './providers/AmplitudeProvider';
+import { PostHogProvider } from './providers/PostHogProvider';
 
 export class AnalyticsGateway {
   private providers: Map<ProviderName, IAnalyticsProvider> = new Map();
@@ -71,6 +72,19 @@ export class AnalyticsGateway {
         this.config.providers.amplitude.options || {},
       );
       this.providers.set('amplitude', amplitudeProvider);
+    }
+
+    // Initialize PostHog
+    if (
+      this.config.providers.posthog?.enabled &&
+      this.config.providers.posthog.apiKey
+    ) {
+      const posthogProvider = new PostHogProvider(
+        this.config.providers.posthog.apiKey,
+        this.config.providers.posthog.apiHost,
+        this.config.providers.posthog.options,
+      );
+      this.providers.set('posthog', posthogProvider);
     }
 
     if (this.config.enableDebug) {
@@ -234,6 +248,7 @@ export class AnalyticsGateway {
 
     // Reinitialize providers if provider config changed
     if (newConfig.providers) {
+      this.providers.get('posthog')?.disable();
       this.providers.clear();
       this.initializeProviders();
       this.setGlobalProperties(newConfig.globalProperties || {});

@@ -1,10 +1,10 @@
 # Analytics Gateway
 
-Send the same browser events to GA4 and Mixpanel from one TypeScript API. Analytics Gateway ships with built-in adapters for GA4, Mixpanel, Amplitude, and LogRocket and loads the SDKs for the providers you configure.
+Send the same browser events to GA4 and Mixpanel from one TypeScript API. Analytics Gateway ships with built-in adapters for GA4, Mixpanel, Amplitude, LogRocket, and PostHog and loads the SDKs for the providers you configure.
 
 ## Features
 
-- **Multi-Provider Support**: Built-in support for Mixpanel, Google Analytics 4 (GA4), LogRocket, and Amplitude
+- **Multi-Provider Support**: Built-in support for Mixpanel, Google Analytics 4 (GA4), LogRocket, Amplitude, and PostHog
 - **Automatic Script Loading**: Each provider automatically loads its required script when initialized - no manual script tags needed!
 - **Easy Toggle**: Enable/disable individual providers or all providers at once
 - **Unified Interface**: Single API for tracking events, user identification, and page views across all providers
@@ -21,6 +21,8 @@ Send the same browser events to GA4 and Mixpanel from one TypeScript API. Analyt
 - **Google Analytics 4**: Event tracking, user properties, and page views
 - **LogRocket**: Session recording, error tracking, and user identification
 - **Amplitude**: Event tracking, user properties, and behavioral analytics
+
+- **PostHog**: Event tracking, user identification, and page views
 
 ## Installation
 
@@ -462,6 +464,30 @@ MIT License - see LICENSE file for details.
 ## Support
 
 For issues and questions, please open an issue on GitHub or contact the maintainers.
+
+## Add PostHog
+
+Configure PostHog with the public project token from your PostHog project.
+
+```typescript
+import { AnalyticsGateway } from 'analytics-gateway';
+
+const analytics = new AnalyticsGateway({
+  providers: {
+    posthog: {
+      enabled: true,
+      apiKey: 'phc_your_project_token',
+      apiHost: 'https://us.i.posthog.com',
+    },
+  },
+});
+
+analytics.trackEvent({ name: 'signup_started' });
+```
+
+Use `https://eu.i.posthog.com` for an EU project. The adapter queues up to 100 gateway calls while the SDK loads. Disabling the provider clears its queue and stops calls through the gateway.
+
+PostHog autocapture, automatic page views and page leaves, and session replay default to off. Pass PostHog SDK settings through `options` to override these defaults. Manage consent with PostHog. Gateway enable and disable calls control dispatch through the gateway and leave SDK consent settings intact.
 
 ## CI and releases
 
