@@ -1,6 +1,6 @@
 # Analytics Gateway
 
-Send the same browser events to GA4 and Mixpanel from one TypeScript API. Analytics Gateway ships with built-in adapters for GA4, Mixpanel, Amplitude, LogRocket, and PostHog and loads the SDKs for the providers you configure.
+Send the same browser events to GA4, Mixpanel, and PostHog from one TypeScript API. Analytics Gateway ships with built-in adapters for GA4, Mixpanel, Amplitude, LogRocket, and PostHog and loads the SDKs for the providers you configure.
 
 ## Features
 
@@ -21,7 +21,6 @@ Send the same browser events to GA4 and Mixpanel from one TypeScript API. Analyt
 - **Google Analytics 4**: Event tracking, user properties, and page views
 - **LogRocket**: Session recording, error tracking, and user identification
 - **Amplitude**: Event tracking, user properties, and behavioral analytics
-
 - **PostHog**: Event tracking, user identification, and page views
 
 ## Installation
@@ -30,7 +29,7 @@ Send the same browser events to GA4 and Mixpanel from one TypeScript API. Analyt
 npm install analytics-gateway
 ```
 
-The library has **zero runtime dependencies**. Analytics providers (Mixpanel, Amplitude, GA4, LogRocket) are loaded dynamically via script tags and accessed through their global APIs.
+The library has **zero runtime dependencies**. The gateway loads the SDKs for your configured providers via script tags.
 
 ### Optional Peer Dependencies
 
@@ -47,6 +46,7 @@ const analytics = new AnalyticsGateway({
   providers: {
     ga4: { enabled: true, measurementId: "G-XXXXXXXXXX" },
     mixpanel: { enabled: true, token: "your-mixpanel-token" },
+    posthog: { enabled: true, apiKey: "phc_your_project_token" },
   },
 });
 
@@ -224,6 +224,23 @@ amplitude: {
   options?: Record<string, any>;
 }
 ```
+
+#### PostHog
+
+```typescript
+posthog: {
+  enabled: boolean;
+  apiKey: string;
+  apiHost?: string;
+  options?: Record<string, unknown>;
+}
+```
+
+Set `apiKey` to your public PostHog project token. The default host is `https://us.i.posthog.com`. Set `apiHost` to `https://eu.i.posthog.com` for an EU project.
+
+The adapter queues up to 100 gateway calls while the SDK loads. Disabling the provider clears its queue and stops gateway calls. Gateway controls leave PostHog consent settings intact.
+
+Autocapture, automatic page views and page leaves, and session replay default to off. Use `options` to configure these SDK features.
 
 ### Global Configuration
 
@@ -464,30 +481,6 @@ MIT License - see LICENSE file for details.
 ## Support
 
 For issues and questions, please open an issue on GitHub or contact the maintainers.
-
-## Add PostHog
-
-Configure PostHog with the public project token from your PostHog project.
-
-```typescript
-import { AnalyticsGateway } from 'analytics-gateway';
-
-const analytics = new AnalyticsGateway({
-  providers: {
-    posthog: {
-      enabled: true,
-      apiKey: 'phc_your_project_token',
-      apiHost: 'https://us.i.posthog.com',
-    },
-  },
-});
-
-analytics.trackEvent({ name: 'signup_started' });
-```
-
-Use `https://eu.i.posthog.com` for an EU project. The adapter queues up to 100 gateway calls while the SDK loads. Disabling the provider clears its queue and stops calls through the gateway.
-
-PostHog autocapture, automatic page views and page leaves, and session replay default to off. Pass PostHog SDK settings through `options` to override these defaults. Manage consent with PostHog. Gateway enable and disable calls control dispatch through the gateway and leave SDK consent settings intact.
 
 ## CI and releases
 
