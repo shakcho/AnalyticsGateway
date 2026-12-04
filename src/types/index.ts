@@ -21,6 +21,20 @@ export interface ProviderConfig {
   [key: string]: any;
 }
 
+export interface MatomoOptions {
+  enableLinkTracking?: boolean;
+  disableCookies?: boolean;
+  enableHeartBeatTimer?: boolean;
+  heartBeatTimerDelay?: number;
+  enableCrossDomainLinking?: boolean;
+  crossDomainLinkingDomains?: string[];
+  secureCookie?: boolean;
+  cookieDomain?: string;
+  cookiePath?: string;
+  requireConsent?: boolean;
+  requireCookieConsent?: boolean;
+}
+
 export interface AnalyticsGatewayConfig {
   providers: {
     mixpanel?: ProviderConfig & {
@@ -44,6 +58,11 @@ export interface AnalyticsGatewayConfig {
       apiHost?: string;
       options?: Record<string, unknown>;
     };
+    matomo?: ProviderConfig & {
+      siteId?: string;
+      trackerUrl?: string;
+      options?: MatomoOptions;
+    };
   };
   globalProperties?: Record<string, any>;
   enableDebug?: boolean;
@@ -61,4 +80,4 @@ export interface IAnalyticsProvider {
 }
 
 export type ProviderName =
-  'mixpanel' | 'ga4' | 'logrocket' | 'amplitude' | 'posthog';
+  'mixpanel' | 'ga4' | 'logrocket' | 'amplitude' | 'posthog' | 'matomo';

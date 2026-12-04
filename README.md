@@ -1,10 +1,10 @@
 # Analytics Gateway
 
-Send the same browser events to GA4, Mixpanel, and PostHog from one TypeScript API. Analytics Gateway ships with built-in adapters for GA4, Mixpanel, Amplitude, LogRocket, and PostHog and loads the SDKs for the providers you configure.
+Send the same browser events to GA4, Mixpanel, and PostHog from one TypeScript API. Analytics Gateway ships with built-in adapters for GA4, Mixpanel, Amplitude, LogRocket, PostHog, and Matomo and loads the SDKs for the providers you configure.
 
 ## Features
 
-- **Multi-Provider Support**: Built-in support for Mixpanel, Google Analytics 4 (GA4), LogRocket, Amplitude, and PostHog
+- **Multi-Provider Support**: Built-in support for Mixpanel, Google Analytics 4 (GA4), LogRocket, Amplitude, PostHog, and Matomo
 - **Automatic Script Loading**: Each provider automatically loads its required script when initialized - no manual script tags needed!
 - **Easy Toggle**: Enable/disable individual providers or all providers at once
 - **Unified Interface**: Single API for tracking events, user identification, and page views across all providers
@@ -22,6 +22,7 @@ Send the same browser events to GA4, Mixpanel, and PostHog from one TypeScript A
 - **LogRocket**: Session recording, error tracking, and user identification
 - **Amplitude**: Event tracking, user properties, and behavioral analytics
 - **PostHog**: Event tracking, user identification, and page views
+- **Matomo**: Web analytics, custom events and dimensions, user identification, and goal tracking
 
 ## Installation
 
@@ -241,6 +242,34 @@ Set `apiKey` to your public PostHog project token. The default host is `https://
 The adapter queues up to 100 gateway calls while the SDK loads. Disabling the provider clears its queue and stops gateway calls. Gateway controls leave PostHog consent settings intact.
 
 Autocapture, automatic page views and page leaves, and session replay default to off. Use `options` to configure these SDK features.
+
+#### Matomo
+
+```typescript
+matomo: {
+  enabled: true,
+  siteId: "1",
+  trackerUrl: "https://analytics.example.com/matomo/",
+  options: { requireConsent: true },
+}
+```
+
+Set `trackerUrl` to your Matomo installation directory. The gateway loads `matomo.js` and sends requests to `matomo.php` under that directory. It queues up to 100 tracking calls during startup and clears them if the provider is disabled.
+
+Matomo maps the event name to the action. Supply `category`, `name` or `label`, and numeric `value` in the event properties. Pass configured custom dimensions such as `dimension1` on an event or page view to apply them to that request.
+
+Link tracking and heartbeat pings default to off. Enable them through `options` to let the Matomo SDK collect them directly. Gateway toggles control calls through the gateway.
+
+If your app requires consent, set `requireConsent` or `requireCookieConsent` before initialization and call the corresponding method only after the visitor makes a choice.
+
+```typescript
+const matomo = analytics.getProvider("matomo");
+matomo?.grantConsent();
+// When the visitor withdraws consent:
+matomo?.revokeConsent();
+```
+
+The provider also exposes `grantCookieConsent()`, `revokeCookieConsent()`, `resetUserId()`, `trackSiteSearch()`, and `trackGoal()`.
 
 ### Global Configuration
 
