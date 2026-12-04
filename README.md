@@ -1,10 +1,10 @@
 # Analytics Gateway
 
-A TypeScript frontend library that acts as a gateway for multiple analytics providers, allowing developers to easily toggle providers on/off and configure them during instantiation.
+Send the same browser events to GA4, Mixpanel, and PostHog from one TypeScript API. Analytics Gateway ships with built-in adapters for GA4, Mixpanel, Amplitude, LogRocket, PostHog, and Matomo and loads the SDKs for the providers you configure.
 
 ## Features
 
-- **Multi-Provider Support**: Built-in support for Mixpanel, Google Analytics 4 (GA4), LogRocket, Amplitude, and Matomo
+- **Multi-Provider Support**: Built-in support for Mixpanel, Google Analytics 4 (GA4), LogRocket, Amplitude, PostHog, and Matomo
 - **Automatic Script Loading**: Each provider automatically loads its required script when initialized - no manual script tags needed!
 - **Easy Toggle**: Enable/disable individual providers or all providers at once
 - **Unified Interface**: Single API for tracking events, user identification, and page views across all providers
@@ -21,7 +21,8 @@ A TypeScript frontend library that acts as a gateway for multiple analytics prov
 - **Google Analytics 4**: Event tracking, user properties, and page views
 - **LogRocket**: Session recording, error tracking, and user identification
 - **Amplitude**: Event tracking, user properties, and behavioral analytics
-- **Matomo**: Privacy-focused analytics with event tracking, user identification, custom dimensions, and goal tracking
+- **PostHog**: Event tracking, user identification, and page views
+- **Matomo**: Web analytics, custom events and dimensions, user identification, and goal tracking
 
 ## Installation
 
@@ -29,7 +30,7 @@ A TypeScript frontend library that acts as a gateway for multiple analytics prov
 npm install analytics-gateway
 ```
 
-The library has **zero runtime dependencies**. Analytics providers (Mixpanel, Amplitude, GA4, LogRocket) are loaded dynamically via script tags and accessed through their global APIs.
+The library has **zero runtime dependencies**. The gateway loads the SDKs for your configured providers via script tags.
 
 ### Optional Peer Dependencies
 
@@ -42,66 +43,17 @@ The library has **zero runtime dependencies**. Analytics providers (Mixpanel, Am
 ```typescript
 import { AnalyticsGateway } from "analytics-gateway";
 
-// Configure your analytics providers
-const config = {
+const analytics = new AnalyticsGateway({
   providers: {
-    mixpanel: {
-      enabled: true,
-      token: "your-mixpanel-token",
-      debug: true,
-    },
-    ga4: {
-      enabled: true,
-      measurementId: "G-XXXXXXXXXX",
-      debugMode: false,
-    },
-    logrocket: {
-      enabled: false, // Disabled by default
-      appId: "your-logrocket-app-id",
-    },
-    amplitude: {
-      enabled: true,
-      apiKey: "your-amplitude-api-key",
-    },
-    matomo: {
-      enabled: true,
-      siteId: "1",
-      trackerUrl: "https://your-matomo-instance.com",
-    },
+    ga4: { enabled: true, measurementId: "G-XXXXXXXXXX" },
+    mixpanel: { enabled: true, token: "your-mixpanel-token" },
+    posthog: { enabled: true, apiKey: "phc_your_project_token" },
   },
-  globalProperties: {
-    appVersion: "1.0.0",
-    environment: "production",
-  },
-  enableDebug: true,
-};
+});
 
-// Initialize the analytics gateway
-// Each enabled provider will automatically load its script!
-const analytics = new AnalyticsGateway(config);
-
-// Track events
 analytics.trackEvent({
-  name: "Button Clicked",
-  properties: {
-    buttonId: "signup-button",
-    page: "homepage",
-  },
-});
-
-// Identify users
-analytics.identifyUser({
-  id: "user-123",
-  properties: {
-    name: "John Doe",
-    email: "john@example.com",
-  },
-});
-
-// Track page views
-analytics.trackPageView({
-  url: "/dashboard",
-  title: "Dashboard",
+  name: "signup_started",
+  properties: { source: "homepage" },
 });
 ```
 
@@ -122,7 +74,7 @@ analytics.enableAllProviders();
 
 // Check provider status
 const status = analytics.getProviderStatus();
-console.log(status); // { mixpanel: false, ga4: true, logrocket: true, amplitude: true, matomo: true }
+console.log(status); // { mixpanel: false, ga4: true, logrocket: true, amplitude: true }
 ```
 
 ### Update Configuration
@@ -274,69 +226,50 @@ amplitude: {
 }
 ```
 
+#### PostHog
+
+```typescript
+posthog: {
+  enabled: boolean;
+  apiKey: string;
+  apiHost?: string;
+  options?: Record<string, unknown>;
+}
+```
+
+Set `apiKey` to your public PostHog project token. The default host is `https://us.i.posthog.com`. Set `apiHost` to `https://eu.i.posthog.com` for an EU project.
+
+The adapter queues up to 100 gateway calls while the SDK loads. Disabling the provider clears its queue and stops gateway calls. Gateway controls leave PostHog consent settings intact.
+
+Autocapture, automatic page views and page leaves, and session replay default to off. Use `options` to configure these SDK features.
+
 #### Matomo
 
 ```typescript
 matomo: {
-  enabled: boolean;
-  siteId: string;
-  trackerUrl: string;
-  options?: {
-    enableLinkTracking?: boolean;      // Track outbound link clicks (default: true)
-    disableCookies?: boolean;          // Cookieless tracking (default: false)
-    enableHeartBeatTimer?: boolean;    // Accurate time-on-page (default: true)
-    heartBeatTimerDelay?: number;      // Heart beat delay in seconds (default: 15)
-    enableCrossDomainLinking?: boolean;// Cross-domain tracking (default: false)
-    crossDomainLinkingDomains?: string[]; // Domains for cross-domain linking
-    secureCookie?: boolean;            // Use secure cookies (default: true for https)
-    cookieDomain?: string;             // Cookie domain
-    cookiePath?: string;               // Cookie path (default: /)
-    requireConsent?: boolean;          // Require consent before tracking (default: false)
-    requireCookieConsent?: boolean;    // Require cookie consent (default: false)
-  };
+  enabled: true,
+  siteId: "1",
+  trackerUrl: "https://analytics.example.com/matomo/",
+  options: { requireConsent: true },
 }
 ```
 
-**Matomo-specific features:**
+Set `trackerUrl` to your Matomo installation directory. The gateway loads `matomo.js` and sends requests to `matomo.php` under that directory. It queues up to 100 tracking calls during startup and clears them if the provider is disabled.
 
-The Matomo provider includes additional methods for privacy-focused analytics:
+Matomo maps the event name to the action. Supply `category`, `name` or `label`, and numeric `value` in the event properties. Pass configured custom dimensions such as `dimension1` on an event or page view to apply them to that request.
 
-```typescript
-// Get the Matomo provider instance for advanced features
-const matomoProvider = analytics.getProvider("matomo");
+Link tracking and heartbeat pings default to off. Enable them through `options` to let the Matomo SDK collect them directly. Gateway toggles control calls through the gateway.
 
-// Consent management (when requireConsent is enabled)
-matomoProvider.grantConsent();
-matomoProvider.revokeConsent();
-
-// Cookie consent management (when requireCookieConsent is enabled)
-matomoProvider.grantCookieConsent();
-matomoProvider.revokeCookieConsent();
-
-// Track site search
-matomoProvider.trackSiteSearch("search keyword", "category", 10); // 10 results
-
-// Track goal conversions
-matomoProvider.trackGoal(1, 99.99); // Goal ID 1 with $99.99 revenue
-
-// Reset user ID (e.g., on logout)
-matomoProvider.resetUserId();
-```
-
-**Custom Dimensions:**
-
-Track custom dimensions by including `dimension1`, `dimension2`, etc. in event properties:
+If your app requires consent, set `requireConsent` or `requireCookieConsent` before initialization and call the corresponding method only after the visitor makes a choice.
 
 ```typescript
-analytics.trackEvent({
-  name: "Purchase",
-  properties: {
-    category: "Ecommerce",
-    dimension1: "Premium", // Custom dimension 1
-    dimension2: "USD", // Custom dimension 2
-  },
-});
+const matomo = analytics.getProvider("matomo");
+matomo?.grantConsent();
+// When the visitor withdraws consent:
+matomo?.revokeConsent();
 ```
+
+The provider also exposes `grantCookieConsent()`, `revokeCookieConsent()`, `resetUserId()`, `trackSiteSearch()`, and `trackGoal()`.
 
 ### Global Configuration
 
@@ -577,3 +510,15 @@ MIT License - see LICENSE file for details.
 ## Support
 
 For issues and questions, please open an issue on GitHub or contact the maintainers.
+
+## CI and releases
+
+Pull requests to `main` run lint, formatting, TypeScript, tests, the library build, and an npm pack check. Run `npm run check` locally to run the source checks. Use `npm run format` to apply formatting.
+
+After a merge, the workflow runs the checks again before semantic-release publishes to npm and creates a GitHub release with notes. Use a Conventional Commit title when squash-merging. A `fix:` produces a patch, a `feat:` produces a minor release, and a breaking change produces a major release. A merge with only maintenance commits does not publish.
+
+To enable publishing, configure the npm trusted publisher for `analytics-gateway` with owner `shakcho`, repository `AnalyticsGateway`, and workflow filename `release.yml`. Allow the **Publish** action and leave **Environment name** blank. The workflow uses GitHub Actions OIDC.
+
+The `v1.0.1` tag marks the commit already published to npm (`6fc92ebde970963fde51fb187dfab6cd4f1b107d`). Keep that tag in the repository so semantic-release can calculate the next version.
+
+After merging, open the [CI and release workflow](https://github.com/shakcho/AnalyticsGateway/actions/workflows/release.yml) and check the Release job for that merge. After a successful publish, confirm the version with `npm view analytics-gateway version`.

@@ -12,6 +12,7 @@ export type {
   ProviderConfig,
   AnalyticsGatewayConfig,
   IAnalyticsProvider,
+  MatomoOptions,
   ProviderName,
 } from './types';
 

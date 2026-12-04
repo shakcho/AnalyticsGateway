@@ -33,7 +33,9 @@ export class ScriptLoader {
 
     const promise = new Promise<void>((resolve, reject) => {
       if (typeof window === 'undefined') {
-        reject(new Error('Script loading is only supported in browser environment'));
+        reject(
+          new Error('Script loading is only supported in browser environment'),
+        );
         return;
       }
 
@@ -57,7 +59,7 @@ export class ScriptLoader {
         resolve();
       };
 
-      script.onerror = (error) => {
+      script.onerror = () => {
         const errorObj = new Error(`Failed to load script: ${src}`);
         onError?.(errorObj);
         reject(errorObj);

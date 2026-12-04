@@ -32,7 +32,7 @@ export class LogRocketProvider extends BaseProvider {
           },
           onError: (error) => {
             this.log('Error loading LogRocket script', error);
-          }
+          },
         });
       } catch (error) {
         this.log('Failed to initialize LogRocket', error);
